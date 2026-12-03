@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Docket · interactive demo</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="coin_180.png">
+<link rel="preload" href="instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400;font-display:swap;src:url(instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:500;font-display:swap;src:url(instrument-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:600;font-display:swap;src:url(instrument-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+:root{
+  --paper:#F7F8F7;--surface:#FFFFFF;--sunken:#EEF1EF;--line:#E3E7E4;
+  --ink:#101A16;--ink2:#4D5A54;--muted:#84908A;
+  --cta:#038858;--ctap:#026B46;--soft:#DDF5EB;
+  --pill-line:#DFE5E1;--pill-sel:#E3F6EE;--pill-sel-ink:#046B47;--pill-sel-line:#7FD1AE;
+  --due:#9A5B00;--due-soft:#FBF0DC;--void:#C2372B;--void-soft:#FBE6E3;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);color:var(--ink);background:#E9ECEA;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:var(--mono)}
+/* ---------- page shell ---------- */
+.page{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:32px}
+.side{width:300px;flex:none}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.brand .mark{width:30px;height:30px;color:var(--cta)}
+.side p{color:var(--ink2);font-size:14px;line-height:1.5;margin:12px 0 20px}
+.side h2{font-size:12px;font-weight:500;color:var(--muted);text-transform:none;margin:18px 0 8px}
+.flows{display:flex;flex-direction:column;gap:6px}
+.flows button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:14px}
+.flows button:hover{border-color:#C9D2CD}
+.flows button span{color:var(--muted);font-size:12px}
+.side small{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:18px}
+.phone{position:relative;width:390px;height:844px;flex:none;border-radius:46px;background:var(--paper);overflow:hidden;overflow:clip;box-shadow:0 0 0 10px #101A16,0 30px 80px rgba(16,26,22,.25)}
+@media (min-width:821px) and (max-height:900px){.phone{transform:scale(.88);margin:-50px 0}}
+@media (min-width:821px) and (max-height:780px){.phone{transform:scale(.76);margin:-101px 0}}
+@media (max-width:820px){
+  body{background:var(--paper)}
+  .page{padding:0;display:block}
+  .side{display:none}
+  .phone{width:100%;height:100dvh;border-radius:0;box-shadow:none;transform:none;margin:0}
+}
+/* ---------- app layers ---------- */
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:20px 24px 120px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.push{animation:pushIn .28s cubic-bezier(.22,1,.36,1)}
+@keyframes pushIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.top{display:flex;align-items:center;justify-content:space-between;height:44px;margin:8px 0 16px}
+.logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.logo .mark{width:24px;height:24px;color:var(--cta)}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;font-size:14px;font-weight:500}
+.chip svg.chev{width:14px;height:14px;color:var(--ink2)}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
+.av svg{width:58%;height:58%}
+.me{width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;border:0;font-size:13px;font-weight:500}
+.lbl{font-size:13px;color:var(--muted)}
+.hero{font-family:var(--mono);font-size:40px;line-height:44px;font-weight:500;letter-spacing:-.03em;margin-top:4px}
+.hero .c{font-size:26px;color:var(--muted);letter-spacing:0}
+.sub{font-size:13px;color:var(--ink2);margin-top:4px}
+.c{font-size:.82em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.row-btn{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left}
+.row-btn .grow{flex:1;font-size:14px;color:var(--ink2)}
+.chevr{width:16px;height:16px;color:var(--ink2);flex:none}
+.money{font-family:var(--mono);font-size:15px;font-weight:500}
+.money .c{font-size:12px}
+.status{display:inline-block;font-size:12px;font-weight:500;border-radius:999px;padding:3px 9px}
+.st-sent{background:var(--due-soft);color:var(--due)}
+.st-paid{background:var(--soft);color:var(--cta)}
+.st-void{background:var(--sunken);color:var(--muted);text-decoration:line-through}
+.st-overdue{background:var(--void-soft);color:var(--void)}
+.st-draft{background:var(--sunken);color:var(--ink2)}
+.nudge{background:var(--due-soft);border-radius:14px;padding:14px 16px;margin-top:14px}
+.nudge b{display:block;color:var(--due);font-weight:500;font-size:15px}
+.nudge span{font-size:13px;color:var(--due)}
+.chart{padding:16px;margin-top:14px}
+.chart-h{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.chart-h .mono{color:var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:14px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.bar i{display:block;width:100%;border-radius:6px;background:var(--sunken);min-height:4px;transition:height .4s cubic-bezier(.22,1,.36,1)}
+.bar.cur i{background:var(--cta)}
+.bar em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.bar.cur em{color:var(--cta)}
+.xl{display:flex;gap:8px;margin-top:6px}
+.xl span{flex:1;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.xl span.cur{color:var(--ink);font-weight:500}
+.cap{font-size:12px;color:var(--muted);margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:10px;border:0;font-size:15px;font-weight:500;width:100%}
+.btn.pri{background:var(--cta);color:#fff}
+.btn.pri:active{background:var(--ctap)}
+.btn.pri:disabled{background:var(--sunken);color:var(--muted);cursor:default}
+.btn.sec{background:var(--surface);border:1px solid var(--line)}
+.btn.ter{background:var(--sunken)}
+.btn.dan{background:var(--void-soft);color:var(--void)}
+.btn:focus-visible,.pill:focus-visible,.row-btn:focus-visible,.chip:focus-visible,.me:focus-visible,.tab:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 10px}
+.sec-h h3{margin:0;font-size:18px;font-weight:600}
+.sec-h span{font-size:13px;color:var(--muted)}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list .grp{padding:10px 16px 0;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.list .it{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 16px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.list .it:last-child{border-bottom:0}
+.list .it .h{font-family:var(--mono);font-weight:500;white-space:nowrap}
+.list .it small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.link{background:none;border:0;color:var(--cta);font-weight:500;font-size:14px;padding:12px 0}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:14px}
+/* tab bar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-around;padding-top:10px;z-index:5}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted);width:90px}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--cta)}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--cta);color:#fff;border:0;display:flex;align-items:center;justify-content:center;margin-top:-2px;box-shadow:0 6px 16px rgba(3,136,88,.3)}
+.fab svg{width:24px;height:24px}
+/* pushed headers */
+.nav{display:flex;align-items:center;justify-content:space-between;height:44px;margin:8px 0 18px}
+.nav h1{font-size:17px;font-weight:600;margin:0}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;padding:0}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:disabled{opacity:.4;cursor:default}
+.title{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:0}
+/* segmented */
+.seg{display:flex;background:var(--sunken);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:8px 0;font-size:14px;color:var(--ink2)}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+/* settings rows */
+.grp-t{font-size:13px;color:var(--muted);margin:20px 0 8px}
+.set{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.set .r{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font-size:15px;min-height:52px}
+.set .r:last-child{border-bottom:0}
+.set .r .k{white-space:nowrap}
+.set .r .v{flex:1;text-align:right;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.set .r.add{color:var(--cta);font-weight:500}
+.note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:8px}
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(16,26,22,.42);z-index:20;opacity:0;transition:opacity .25s}
+.scrim.on{opacity:1}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;background:var(--surface);border-radius:28px 28px 0 0;z-index:21;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.sheet.on{transform:none}
+.sheet.full{height:92%}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+.sh-h{display:flex;align-items:center;justify-content:center;position:relative;height:56px;margin:4px 16px 0}
+.sh-h h2{font-size:18px;font-weight:600;margin:0}
+.sh-h .icon-btn{position:absolute;left:0;background:var(--sunken);border:0}
+.sh-b{padding:8px 24px 16px;overflow-y:auto;flex:1}
+.sh-f{padding:14px 24px 26px;border-top:1px solid var(--line)}
+.sh-f .two{display:flex;gap:8px}
+.sh-f .two .btn:first-child{flex:0 0 92px}
+.sh-f .hint{text-align:center;font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
+.q{font-size:14px;color:var(--ink2);margin:14px 0 10px;display:flex;justify-content:space-between}
+.q span{font-size:12px;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--pill-line);background:var(--surface);color:#1E2A25;font-size:14px}
+.pill svg{width:16px;height:16px;display:none}
+.pill.on{background:var(--pill-sel);border-color:var(--pill-sel-line);color:var(--pill-sel-ink);font-weight:600}
+.pill.add{border-style:dashed;border-color:#BCC6C0;color:var(--cta);font-weight:500;gap:4px;padding:0 14px 0 11px}
+.pill.add svg{display:block;width:16px;height:16px}
+.pill-in{height:40px;width:128px;padding:0 16px;border-radius:999px;border:1.5px solid var(--cta);background:var(--surface);font-size:16px;color:var(--ink);outline:0;box-shadow:0 0 0 3px var(--soft)}
+.pill-in::placeholder{color:var(--muted)}
+.pt{display:inline-flex;flex-direction:column;align-items:center}
+.pt::after{content:attr(data-t);font-weight:600;height:0;overflow:hidden;visibility:hidden;user-select:none;pointer-events:none}
+/* date picker */
+.dp-h{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}
+.dp-h b{font-size:17px;font-weight:600}
+.dp .dw,.dp .gr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dp .dw span{font-size:12px;color:var(--muted);padding:4px 0}
+.dp .gr button{position:relative;height:44px;border:0;border-radius:50%;background:none;font-size:16px;width:44px;margin:0 auto;padding:0}
+.dp .gr button:disabled{color:#C9D0CC;cursor:default}
+.dp .gr button.today{color:var(--cta);font-weight:600}
+.dp .gr button.sel{background:var(--cta);color:#fff;font-weight:600}
+.dp .gr button i{position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--muted)}
+.dp .gr button.sel i{background:#fff}
+.stepper{display:flex;align-items:center;gap:14px}
+.step{display:flex;align-items:center;background:var(--sunken);border-radius:999px;padding:4px}
+.step button{width:36px;height:36px;border-radius:50%;border:0;background:var(--surface);font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.step button:disabled{opacity:.4}
+.step output{min-width:64px;text-align:center;font-family:var(--mono);font-size:16px;font-weight:500}
+.stepper span{font-size:12px;color:var(--muted)}
+.lock{background:var(--sunken);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--ink2);margin-top:12px}
+/* invoice flow */
+.steps{display:flex;gap:6px;padding:0 24px}
+.steps div{flex:1}
+.steps i{display:block;height:4px;border-radius:2px;background:var(--sunken)}
+.steps div.on i{background:var(--cta)}
+.steps span{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.steps div.now span{color:var(--ink)}
+.pick{background:var(--sunken);border-radius:12px;padding:12px 16px;margin:14px 0}
+.pick small{display:block;font-size:12px;color:var(--muted)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}
+.tot>span:first-child{font-size:13px;color:var(--muted)}
+.big{font-family:var(--mono);font-size:26px;font-weight:500;letter-spacing:-.02em}
+.big .c{font-size:18px;color:var(--muted)}
+.doc{background:var(--surface);border-radius:4px;padding:22px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
+.doc-h{display:flex;justify-content:space-between;align-items:center}
+.doc-h b{font-size:22px;font-weight:600}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:16px;font-size:14px}
+.dg small{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.dg.three{grid-template-columns:1fr 1fr 1fr}
+.dl{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;margin-top:16px;font-size:14px;align-items:start}
+.dl .hd{font-size:12px;color:var(--muted)}
+.dl .mono{font-size:13px}
+.dl small{display:block;font-size:12px;color:var(--muted)}
+.dtot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:15px;font-weight:500}
+.pay{background:var(--paper);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
+.pay small{display:block;font-size:12px;color:var(--muted)}
+.paper{background:var(--paper);margin:0 -24px;padding:16px 16px 24px}
+.pdf{display:flex;gap:14px;align-items:center;padding:16px}
+.pdf .ic{width:48px;height:56px;border-radius:6px;background:var(--soft);color:var(--cta);font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.acts button{background:var(--sunken);border:0;border-radius:12px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px}
+.acts svg{width:20px;height:20px}
+.acts button{transition:background .2s,color .2s}
+.acts button:active{transform:scale(.97)}
+.acts button:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+.acts button:focus:not(:focus-visible){outline:none}
+.acts button.done{background:var(--soft);color:var(--pill-sel-ink)}
+.acts .ico{position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.acts button.busy{cursor:progress}
+.ring{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(3,136,88,.2);border-top-color:var(--cta);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* iOS style share sheet */
+.ios{position:absolute;left:8px;right:8px;bottom:8px;z-index:31;background:#F2F2F7;border-radius:16px 16px 34px 34px;transform:translateY(110%);transition:transform .34s cubic-bezier(.22,1,.36,1);padding:12px 0 18px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--sans)}
+.ios.on{transform:none}
+.ios-h{display:flex;align-items:center;gap:12px;padding:4px 16px 14px;border-bottom:1px solid #D8D8DD}
+.ios-h .f{width:40px;height:48px;border-radius:6px;background:#fff;border:1px solid #DADADF;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#C2372B}
+.ios-h b{display:block;font-size:15px;font-weight:600}
+.ios-h small{font-size:13px;color:#8A8A8E}
+.ios-h .x{margin-left:auto;width:30px;height:30px;border-radius:50%;border:0;background:#E3E3E8;color:#6D6D72;display:flex;align-items:center;justify-content:center;padding:0}
+.ios-h .x svg{width:14px;height:14px}
+.ios-apps{display:flex;gap:16px;padding:16px;overflow-x:auto}
+.ios-apps button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#1C1C1E;width:62px;flex:none;padding:0}
+.ios-apps i{width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff}
+.ios-apps i svg{width:30px;height:30px}
+.ios-list{margin:0 16px;background:#fff;border-radius:12px;overflow:hidden}
+.ios-list button{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #E5E5EA;padding:13px 16px;font-size:16px;color:#1C1C1E;text-align:left}
+.ios-list button:last-child{border-bottom:0}
+.ios-list svg{width:20px;height:20px;color:#1C1C1E}
+.mail{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.5}
+.mail small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+/* invoices */
+.feat{padding:18px;margin-top:14px}
+.tl{display:flex;align-items:center;gap:6px;font-size:12px;margin:14px 0}
+.tl .d{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.tl .d i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
+.tl .d.ok i{background:var(--cta);border-color:var(--cta)}
+.tl .d.ok i svg{width:10px;height:10px;color:#fff}
+.tl .d.no{color:var(--muted)}
+.tl b{flex:1;height:2px;background:var(--cta);min-width:8px}
+.tl b.dim{background:var(--line)}
+.ty{display:flex;align-items:center;gap:12px;margin-top:14px}
+.inv-r{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left}
+.inv-r:last-child{border-bottom:0}
+.inv-r .n{font-size:15px;font-weight:500}
+.inv-r small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.inv-r .rt{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.stamp{position:absolute;right:16px;top:18px;border:2px solid var(--cta);color:var(--cta);border-radius:6px;padding:3px 10px;font-size:13px;font-weight:600;transform:rotate(-6deg);letter-spacing:.04em}
+.stamp.void{border-color:var(--muted);color:var(--muted)}
+.stamp.land{animation:stampIn .5s cubic-bezier(.3,1.4,.5,1) .25s both}
+@keyframes stampIn{0%{opacity:0;transform:scale(2.4) rotate(-16deg);filter:blur(2px)}55%{opacity:1;transform:scale(.9) rotate(-5deg);filter:blur(0)}75%{transform:scale(1.04) rotate(-6.5deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
+.doc.thud{animation:thud .22s ease-out .48s}
+@keyframes thud{0%{transform:none}40%{transform:translateY(2px) scale(.995)}100%{transform:none}}
+.strike{position:relative;display:inline-block}
+.strike::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;border-radius:1px;background:currentColor}
+@media (prefers-reduced-motion:reduce){.stamp.land,.doc.thud{animation:none}}
+.kv{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv span:first-child{color:var(--muted)}
+.menu{position:absolute;right:24px;top:62px;background:var(--surface);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.14);width:220px;z-index:12;overflow:hidden}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 16px;font-size:15px}
+.menu button+button{border-top:1px solid var(--line)}
+.menu button.dang{color:var(--void)}
+.menu small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+/* tax year */
+.leg{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin-top:6px}
+.leg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.mbars{display:flex;align-items:flex-end;gap:6px;height:92px;margin-top:12px}
+.mbars i{flex:1;border-radius:4px;background:var(--sunken);min-height:3px}
+.mbars i.big{background:#3E4A45}
+.mbars i.cur{background:var(--cta)}
+.mlab{display:flex;gap:6px;margin-top:6px}
+.mlab span{flex:1;text-align:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.mlab span.cur{color:var(--ink);font-weight:500}
+.bc{padding:14px 16px;border-bottom:1px solid var(--line)}
+.bc:last-child{border-bottom:0}
+.bc .t{display:flex;justify-content:space-between;font-size:15px;font-weight:500}
+.bc small{display:block;font-size:12px;color:var(--muted);margin:3px 0 8px}
+.bc .tr{height:5px;border-radius:3px;background:var(--sunken)}
+.bc .tr i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+/* calendar */
+.cal{padding:12px 10px}
+.cal .dw,.cal .gr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .dw span{font-size:12px;color:var(--ink2);padding:4px 0}
+.cal .gr button{height:50px;border:0;border-radius:8px;background:none;font-family:var(--sans);font-size:14px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 0 0}
+.cal .gr button small{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--muted);margin-top:4px}
+.cal .gr button.out{font-weight:400}
+.cal .gr button.out{color:#C2C9C5}
+.cal .gr button.billed{background:var(--sunken)}
+.cal .gr button.unb{background:var(--soft);color:var(--pill-sel-ink)}
+.cal .gr button.unb small{color:var(--pill-sel-ink)}
+.cal .gr button.sel{background:var(--ink);color:#fff}
+.cal .gr button.sel small{color:#C9D2CD}
+.cal .gr button.today{box-shadow:inset 0 0 0 1.5px var(--cta)}
+.lg{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:12px 4px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+/* client detail */
+.rate{display:flex;align-items:center;gap:4px;background:var(--sunken);border-radius:10px;padding:0 12px;height:40px;font-family:var(--mono);font-size:15px;cursor:text}
+.rate:focus-within{box-shadow:0 0 0 2px var(--cta)}
+.rate input{width:58px;border:0;background:none;text-align:right;font-family:var(--mono);font-size:15px;font-weight:500;padding:0;outline:none}
+.rate span:last-child{color:var(--muted);font-size:13px}
+.addlink{background:none;border:0;color:var(--cta);font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 6px;border-radius:8px}
+.addlink svg{width:16px;height:16px}
+.addlink:focus-visible{outline:2px solid var(--cta)}
+.field{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:16px;background:var(--surface)}
+.field:focus{outline:2px solid var(--cta);outline-offset:-1px;border-color:transparent}
+.ph{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 6px}
+.ph .av{width:88px;height:88px}
+.ph button{background:none;border:0;color:var(--cta);font-weight:500;font-size:14px}
+/* toast */
+.toast{position:absolute;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;padding:11px 16px;border-radius:12px;opacity:0;transition:all .25s;z-index:60;width:max-content;max-width:330px;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* piggy scene */
+.scene{position:absolute;inset:0;z-index:40;pointer-events:none}
+.scene .dim{position:absolute;inset:0;background:rgba(10,16,13,.8);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0}
+.scene.live{pointer-events:auto}
+.pig{position:absolute;left:50%;top:38%;width:252px;aspect-ratio:882/758;margin:-108px 0 0 -126px;opacity:0;transform-origin:50% 92%}
+.pig img{position:absolute;inset:0;width:100%;height:100%}
+.pshadow{position:absolute;left:50%;top:38%;width:190px;height:16px;margin:104px 0 0 -95px;border-radius:50%;background:rgba(0,0,0,.28);filter:blur(4px);opacity:0}
+.burst{position:absolute;left:50%;top:38%;width:76px;margin:-150px 0 0 -38px;opacity:0}
+.spark{position:absolute;left:0;top:0;width:26px;margin:-13px 0 0 -13px;opacity:0}
+.c3{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;opacity:0;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.c3p{width:100%;height:100%;perspective:360px}
+.c3c{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.c3 .f{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;backface-visibility:hidden}
+.c3 .r{position:absolute;left:50%;top:50%;width:8px;height:5.4px;margin:-2.7px 0 0 -4px;border-left:1.4px solid #1d1209;border-right:1.4px solid #1d1209}
+.stxt{position:absolute;left:0;right:0;top:calc(38% + 128px);text-align:center;color:#fff;opacity:0}
+.stxt .g{font-size:24px;font-weight:600}
+.stxt{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.stxt .w{font-size:14px;color:rgba(255,255,255,.9);margin-top:4px}
+.stxt .k{display:inline-flex;gap:10px;margin-top:12px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.2);font-size:14px;text-shadow:none}
+.sacts{position:absolute;left:24px;right:24px;bottom:30px;display:flex;gap:8px;transform:translateY(160px)}
+.sacts .btn{flex:1}
+@media (prefers-reduced-motion:reduce){.screen.push{animation:none}.sheet,.scrim{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="side">
+    <div class="brand"><svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="M10 8h12M10 24h12M11.5 8c0 5 4.5 6 4.5 8s-4.5 3-4.5 8M20.5 8c0 5-4.5 6-4.5 8s4.5 3 4.5 8"/></svg>docket</div>
+    <p>Hours in, invoices out. A small tool for logging freelance hours and turning them into invoices. This is a working demo with sample clients and made-up figures. Tap around, or jump to a flow below.</p>
+    <h2>Try a flow</h2>
+    <div class="flows">
+      <button data-flow="log">Log hours <span>Piggy bank</span></button>
+      <button data-flow="invoice">Create an invoice <span>3 steps</span></button>
+      <button data-flow="paid">Mark an invoice paid</button>
+      <button data-flow="void">Void an invoice</button>
+      <button data-flow="switch">Switch client</button>
+      <button data-flow="hours">Hours calendar</button>
+      <button data-flow="tax">Tax year summary</button>
+      <button data-flow="client">Client settings</button>
+    </div>
+    <h2>Demo</h2>
+    <div class="flows"><button data-flow="reset">Reset sample data</button></div>
+    <small>Sample data only. Names, rates and hours are invented, and nothing you do here is saved.</small>
+  </aside>
+  <main class="phone" id="phone" aria-label="Docket app">
+    <div id="view"></div>
+    <nav class="tabbar" id="tabbar" aria-label="Main">
+      <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
+      <button class="fab" id="fab" aria-label="Log hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="tab" data-tab="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Invoices</button>
+    </nav>
+    <div id="layer"></div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+</div>
+
+<script>
+{
+/* ================= icons ================= */
+const I = {
+  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+  right:'<svg class="chevr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  fwd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  tick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>'
+};
+/* Client display pictures: an icon on a colour. Change photo cycles through these. */
+const AVATARS = [
+  {bg:'#DCEBFF', fg:'#2563C9', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg>'},
+  {bg:'#FFE7D6', fg:'#C8531F', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg>'},
+  {bg:'#E7E2FB', fg:'#5B45C2', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>'},
+  {bg:'#DDF5EB', fg:'#038858', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/></svg>'},
+  {bg:'#FDE2EC', fg:'#C2306A', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'}
+];
+const av = (c, size) => { const a = AVATARS[c.avatar]; return `<span class="av" style="width:${size}px;height:${size}px;background:${a.bg};color:${a.fg}">${a.svg}</span>`; };
+
+/* ================= dates and formats ================= */
+const DAY = 864e5;
+const iso = d => { const z = new Date(d); return z.getFullYear() + '-' + String(z.getMonth() + 1).padStart(2, '0') + '-' + String(z.getDate()).padStart(2, '0'); };
+const parse = s => new Date(s + 'T00:00:00');
+const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const monday = s => { const d = parse(s); const w = d.getDay(); return add(s, w === 0 ? -6 : 1 - w); };
+const TODAY = iso(new Date());
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dm = s => { const d = parse(s); return d.getDate() + ' ' + MON[d.getMonth()]; };
+const dmy = s => { const d = parse(s); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); };
+const dd = s => DOW[parse(s).getDay()] + ' ' + dm(s);
+const range = (a, b) => { const A = parse(a), B = parse(b); return A.getMonth() === B.getMonth() ? A.getDate() + ' to ' + dm(b) : dm(a) + ' to ' + dm(b); };
+const hrs = h => (Number.isInteger(h) ? h : h.toFixed(1)) + ' h';
+const grp = n => Math.floor(n + 1e-9).toLocaleString('en-AU');
+// Big money: muted, smaller cents. Body money: cents one step smaller, same colour.
+const $ = n => { const c = Math.round(n * 100); return '$' + grp(c / 100) + '<span class="c">.' + String(c % 100).padStart(2, '0') + '</span>'; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fyStart = s => { const d = parse(s); const y = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; return y + '-07-01'; };
+
+/* ================= sample data (invented) ================= */
+const ME = { name: 'Alex Morgan', abn: '12 345 678 901', bank: '4321', terms: 14 };
+let S;
+function seed() {
+  const W0 = monday(TODAY);
+  const wk = n => add(W0, -7 * n);
+  const clients = [
+    { id: 'bay', name: 'Client 001', full: 'Client 001', contact: 'Accounts team', rate: 50, cycle: 'Fortnightly', avatar: 0,
+      pills: ['Social posts', 'Emails', 'Admin', 'Reports', 'Meetings', 'Newsletter'] },
+    { id: 'kin', name: 'Client 002', full: 'Client 002', contact: 'Accounts team', rate: 60, cycle: 'Monthly', avatar: 1,
+      pills: ['Scheduling', 'Website updates', 'Design', 'Emails'] }
+  ];
+  const entries = []; let n = 0;
+  const put = (client, week, day, tasks, h) => entries.push({ id: 'e' + (++n), client, date: add(wk(week), day), tasks, hours: h, inv: null });
+  // Client 001: weeks 12 to 0 ago
+  const bay = {
+    12: [[0, ['Social posts', 'Emails'], 3], [3, ['Newsletter'], 3]],
+    11: [[1, ['Admin'], 2], [4, ['Emails'], 3]],
+    10: [[0, ['Reports', 'Emails'], 5], [2, ['Meetings'], 3]],
+    9: [[2, ['Social posts'], 4]],
+    8: [[1, ['Newsletter', 'Emails'], 3], [3, ['Social posts'], 2]],
+    7: [[0, ['Reports'], 4], [2, ['Emails'], 2.5]],
+    6: [[3, ['Meetings', 'Emails'], 4]],
+    5: [[1, ['Social posts', 'Emails'], 2], [4, ['Admin'], 2]],
+    4: [[0, ['Reports'], 4], [2, ['Emails'], 3]],
+    3: [[1, ['Newsletter'], 3]],
+    2: [[2, ['Social posts'], 2], [3, ['Meetings'], 3]],
+    1: [[0, ['Emails', 'Admin'], 4], [3, ['Social posts'], 2]],
+    0: []
+  };
+  for (const w in bay) bay[w].forEach(([d, t, h]) => put('bay', +w, d, t, h));
+  // This week: only days up to today
+  const dow = (parse(TODAY).getDay() + 6) % 7;
+  put('bay', 0, 0, ['Social posts', 'Emails'], 2);
+  if (dow >= 1) put('bay', 0, 1, ['Meetings'], 1);
+  // Client 002
+  [[10, 1, ['Scheduling'], 3], [9, 2, ['Website updates'], 4], [8, 0, ['Design'], 3],
+   [3, 1, ['Scheduling', 'Emails'], 2], [2, 3, ['Website updates'], 3.5], [1, 2, ['Design'], 1.5]]
+    .forEach(([w, d, t, h]) => put('kin', w, d, t, h));
+  const invoices = [];
+  const bill = (num, client, w1, w2, issued, status, extra) => {
+    const ids = entries.filter(e => e.client === client && e.date >= wk(w1) && e.date <= add(wk(w2), 6)).map(e => e.id);
+    const h = entries.filter(e => ids.includes(e.id)).reduce((s, e) => s + e.hours, 0);
+    const c = clients.find(x => x.id === client);
+    const inv = Object.assign({ id: 'i' + num, num: 'INV-' + String(num).padStart(4, '0'), client, from: wk(w1), to: add(wk(w2), 6), hours: h, rate: c.rate, amount: h * c.rate, issued, sent: issued, due: add(issued, ME.terms), status, ids }, extra || {});
+    if (status !== 'void') entries.forEach(e => { if (ids.includes(e.id)) e.inv = inv.id; });
+    invoices.push(inv);
+  };
+  bill(4, 'bay', 12, 9, add(wk(8), 1), 'paid', { paid: add(wk(6), 2) });
+  bill(5, 'kin', 10, 8, add(wk(7), 0), 'paid', { paid: add(wk(5), 3) });
+  bill(6, 'bay', 8, 5, add(wk(4), 1), 'void', { voided: add(wk(4), 3) });
+  bill(7, 'bay', 8, 3, add(TODAY, -8), 'sent');
+  S = { clients, entries, invoices, next: 8, cid: 'bay', tab: 'home', stack: [], invFilter: 'all', calMonth: null, calSel: null };
+}
+seed();
+
+/* ================= derived ================= */
+const C = () => S.clients.find(c => c.id === S.cid);
+const mine = () => S.entries.filter(e => e.client === S.cid);
+const unbilled = (cid = S.cid) => S.entries.filter(e => e.client === cid && !e.inv);
+const sum = l => l.reduce((s, e) => s + e.hours, 0);
+const weeksOf = l => { const m = {}; l.forEach(e => { const w = monday(e.date); (m[w] = m[w] || []).push(e); }); return Object.keys(m).sort().map(w => ({ w, list: m[w], h: sum(m[w]) })); };
+const tasksText = l => { const seen = []; l.slice().sort((a, b) => a.date < b.date ? -1 : 1).forEach(e => e.tasks.forEach(t => { if (!seen.includes(t)) seen.push(t); })); const s = seen.join(', ').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
+const invStatus = i => i.status === 'sent' && i.due < TODAY ? 'overdue' : i.status;
+const stLabel = { sent: 'Sent', paid: 'Paid', void: 'Void', overdue: 'Overdue', draft: 'Draft' };
+const pillStatus = i => `<span class="status st-${invStatus(i)}">${stLabel[invStatus(i)]}</span>`;
+const lastInvoiced = () => { const l = S.invoices.filter(i => i.client === S.cid && i.status !== 'void').sort((a, b) => a.issued < b.issued ? 1 : -1); return l[0]; };
+const billable = () => { const W0 = monday(TODAY); return weeksOf(unbilled().filter(e => e.date < W0)); };
+
+/* ================= rendering ================= */
+const view = document.getElementById('view'), layer = document.getElementById('layer'), phone = document.getElementById('phone');
+function render(push) {
+  const top = S.stack[S.stack.length - 1];
+  const html = top ? PAGES[top.page](top) : (S.tab === 'home' ? home() : invoicesPage());
+  view.innerHTML = `<div class="screen${push ? ' push' : ''}" id="scr">${html}</div>`;
+  document.getElementById('tabbar').style.display = top ? 'none' : '';
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === S.tab));
+  if (top) document.getElementById('scr').style.paddingBottom = '40px';
+}
+const go = (page, opts) => { closeAll(); S.stack.push(Object.assign({ page }, opts || {})); render(true); document.getElementById('scr').scrollTop = 0; };
+const back = () => { S.stack.pop(); render(); };
+const toTab = t => { closeAll(); S.stack = []; S.tab = t; render(); document.getElementById('scr').scrollTop = 0; };
+
+function clientChip() { const c = C(); return `<button class="chip" data-act="switch">${av(c, 28)}${esc(c.name)}${I.chev}</button>`; }
+
+function home() {
+  const c = C(), u = unbilled(), uh = sum(u), weeks = weeksOf(u), last = lastInvoiced();
+  const owed = S.invoices.filter(i => i.client === S.cid && i.status === 'sent');
+  const owedAmt = owed.reduce((s, i) => s + i.amount, 0);
+  const bw = billable();
+  const W0 = monday(TODAY);
+  const wks = []; for (let i = 7; i >= 0; i--) wks.push(add(W0, -7 * i));
+  const all = weeksOf(mine()); const map = {}; all.forEach(w => map[w.w] = w.h);
+  const max = Math.max(4, ...wks.map(w => map[w] || 0));
+  const thisWeek = mine().filter(e => e.date >= W0).sort((a, b) => a.date < b.date ? 1 : -1);
+  const days = {}; thisWeek.forEach(e => (days[e.date] = days[e.date] || []).push(e));
+  return `
+  <div class="top"><div class="logo"><svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="M10 8h12M10 24h12M11.5 8c0 5 4.5 6 4.5 8s-4.5 3-4.5 8M20.5 8c0 5-4.5 6-4.5 8s4.5 3 4.5 8"/></svg>docket</div><div style="display:flex;gap:8px;align-items:center">${clientChip()}<button class="me" data-act="settings" aria-label="Settings">AM</button></div></div>
+  <div class="lbl">Unbilled</div>
+  <div class="hero">${$(uh * c.rate)}</div>
+  <div class="sub">${hrs(uh)} across ${weeks.length} week${weeks.length === 1 ? '' : 's'}${last ? ' · last invoiced ' + dm(last.issued) : ''}</div>
+  ${owed.length ? `<button class="row-btn" style="margin-top:16px" data-act="owed"><span class="grow">Owed to you</span><span class="money">${$(owedAmt)}</span>${pillStatus(owed[0])}${I.right}</button>` : ''}
+  ${bw.length >= ({ Weekly: 1, Fortnightly: 2, Monthly: 4 })[c.cycle] ? `<div class="nudge"><b>${bw.length} weeks unbilled</b><span>Your ${c.cycle.toLowerCase()} cycle has ended. Bill them before they pile up.</span></div>` : ''}
+  <div class="card chart"><div class="chart-h"><span>Last 8 weeks</span><span class="mono">This week ${hrs(map[W0] || 0)}</span></div>
+    <div class="bars">${wks.map(w => { const h = map[w] || 0; return `<div class="bar${w === W0 ? ' cur' : ''}">${h ? `<em>${hrs(h)}</em>` : ''}<i style="height:${Math.max(3, h / max * 112)}px"></i></div>`; }).join('')}</div>
+    <div class="xl">${wks.map(w => `<span class="${w === W0 ? 'cur' : ''}">${parse(w).getDate()}</span>`).join('')}</div>
+    <div class="cap">Weeks starting ${dm(wks[0])} to ${dm(W0)}</div></div>
+  <button class="btn pri" style="margin-top:14px" data-act="invoice" ${bw.length ? '' : 'disabled'}>${bw.length ? `Create invoice · ${bw.length} week${bw.length === 1 ? '' : 's'}` : 'Nothing to bill yet'}</button>
+  <div class="sec-h"><h3>This week</h3><span>${range(W0, add(W0, 6))}</span></div>
+  ${thisWeek.length ? Object.keys(days).map(d => `<div class="list" style="margin-bottom:10px"><div class="grp"><span>${dd(d)}${d === TODAY ? ' · today' : ''}</span><span class="mono">${hrs(sum(days[d]))}</span></div>${days[d].map(e => `<button class="it" data-edit="${e.id}"><span>${esc(e.tasks.join(', '))}</span><span class="h">${hrs(e.hours)}</span></button>`).join('')}</div>`).join('')
+    : `<div class="list"><div class="empty">Nothing logged this week. Tap + to add hours.</div></div>`}
+  <button class="link" data-act="hours">See all hours</button>`;
+}
+
+function invoicesPage() {
+  const all = S.invoices.filter(i => i.client === S.cid).sort((a, b) => a.issued < b.issued ? 1 : -1);
+  const f = S.invFilter;
+  const list = all.filter(i => f === 'all' ? true : f === 'owed' ? i.status === 'sent' : i.status === 'paid');
+  const owed = all.filter(i => i.status === 'sent');
+  const feat = owed[0];
+  const fy = taxYear();
+  const rest = list.filter(i => i !== feat);
+  return `
+  <div class="top"><h1 class="title">Invoices</h1>${clientChip()}</div>
+  <div class="seg">${['all', 'owed', 'paid'].map(k => `<button class="${f === k ? 'on' : ''}" data-filter="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+  <div class="lbl" style="margin-top:16px">Owed to you</div>
+  <div class="hero" style="font-size:28px;line-height:34px">${$(owed.reduce((s, i) => s + i.amount, 0))}</div>
+  <button class="row-btn" style="margin-top:14px;padding:14px 16px" data-act="tax"><span class="grow"><b style="display:block;color:var(--ink);font-weight:500;font-size:16px">Tax year ${fy.label}</b><span style="font-size:12px">${$(fy.total)} invoiced across ${fy.clients} client${fy.clients === 1 ? '' : 's'}</span></span>${I.right}</button>
+  ${feat && list.includes(feat) ? featured(feat) : ''}
+  ${rest.length ? `<div class="lbl" style="margin:18px 0 8px">${feat && list.includes(feat) ? 'Earlier' : ''}</div><div class="list">${rest.map(i => `<button class="inv-r" data-inv="${i.id}"><span><span class="n">${i.num}</span><small>${range(i.from, i.to)}</small></span><span class="rt"><span class="money">${$(i.amount)}</span>${pillStatus(i)}</span></button>`).join('')}</div>`
+    : (feat && list.includes(feat) ? '' : `<div class="list" style="margin-top:16px"><div class="empty">No ${f === 'all' ? '' : f + ' '}invoices yet.</div></div>`)}`;
+}
+function featured(i) {
+  const st = invStatus(i);
+  return `<div class="card feat"><div style="display:flex;justify-content:space-between;align-items:center"><button class="link" style="padding:0;color:var(--ink);font-size:16px" data-inv="${i.id}">${i.num}</button>${pillStatus(i)}</div>
+  <div class="hero" style="font-size:28px;line-height:34px;margin-top:10px">${$(i.amount)}</div><div class="sub" style="color:var(--muted)">${range(i.from, i.to)} · ${hrs(i.hours)}</div>
+  <div class="tl"><span class="d ok"><i>${I.tick}</i>Created</span><b></b><span class="d ok"><i>${I.tick}</i>Sent ${dm(i.sent)}</span><b class="dim"></b><span class="d ${st === 'overdue' ? '' : 'no'}" style="${st === 'overdue' ? 'color:var(--void)' : ''}"><i></i>${st === 'overdue' ? 'Overdue' : 'Due'} ${dm(i.due)}</span></div>
+  <button class="btn sec" style="height:44px" data-paid="${i.id}">Mark as paid</button></div>`;
+}
+
+function taxYear() {
+  const start = fyStart(TODAY), end = add(add(start, 0).replace(/^(\d{4})/, (m, y) => +y + 1), -1);
+  const inv = S.invoices.filter(i => i.status !== 'void' && i.issued >= start && i.issued <= end);
+  const y = +start.slice(0, 4);
+  return { start, end, inv, total: inv.reduce((s, i) => s + i.amount, 0), clients: new Set(inv.map(i => i.client)).size, label: y + '–' + String(y + 1).slice(2) };
+}
+
+// Early in a month, open the calendar on last month so it isn't empty
+const defMonth = () => { const d = parse(TODAY); if (d.getDate() <= 7) d.setMonth(d.getMonth() - 1); d.setDate(1); return iso(d); };
+const PAGES = {
+  settings() {
+    const nx = 'INV-' + String(S.next).padStart(4, '0');
+    return `<div class="nav"><button class="icon-btn" data-back aria-label="Back">${I.back}</button><h1>Settings</h1><span style="width:40px"></span></div>
+    <div class="grp-t" style="margin-top:0">Business</div>
+    <div class="set"><button class="r" data-ro><span class="k">Legal name</span><span class="v">${ME.name}</span>${I.right}</button><button class="r" data-ro><span class="k">ABN</span><span class="v">${ME.abn}</span>${I.right}</button><button class="r" data-ro><span class="k">Registered for GST</span><span class="v">No</span>${I.right}</button></div>
+    <div class="note">Not registered: invoices are titled Invoice and say no GST has been charged.</div>
+    <div class="grp-t">Payment</div>
+    <div class="set"><button class="r" data-ro><span class="k">Bank details</span><span class="v">•••• ${ME.bank}</span>${I.right}</button><button class="r" data-ro><span class="k">Payment terms</span><span class="v">${ME.terms} days</span>${I.right}</button></div>
+    <div class="grp-t">Clients</div>
+    <div class="set">${S.clients.map(c => `<button class="r" data-client="${c.id}">${av(c, 30)}<span class="k">${esc(c.name)}</span><span class="v mono">${$(c.rate)} / h</span>${I.right}</button>`).join('')}<button class="r add" data-ro>${I.plus}Add client</button></div>
+    <div class="grp-t">Invoices</div>
+    <div class="set"><button class="r" data-ro><span class="k">Invoice numbers</span><span class="v">Next: ${nx}</span>${I.right}</button></div>
+    <div class="grp-t">Data</div>
+    <div class="set"><button class="r" data-act="csv"><span class="k">Export everything (CSV)</span><span class="v"></span>${I.right}</button><button class="r" data-act="reset"><span class="k" style="color:var(--void)">Reset sample data</span><span class="v"></span></button></div>
+    <div class="note">This is a demo with invented data. Nothing you change here is saved.</div>`;
+  },
+  client(p) {
+    const c = S.clients.find(x => x.id === p.id);
+    return `<div class="nav"><button class="icon-btn" data-back aria-label="Back">${I.back}</button><h1>${esc(c.name)}</h1><span style="width:40px"></span></div>
+    <div class="ph">${av(c, 88)}<button data-photo="${c.id}">Change photo</button></div>
+    <div class="grp-t">Invoice to</div>
+    <div class="set"><button class="r" data-ro><span class="k">Display name</span><span class="v">${esc(c.name)}</span>${I.right}</button><button class="r" data-ro><span class="k">Bill-to name</span><span class="v">${esc(c.full)}</span>${I.right}</button><button class="r" data-ro><span class="k">Client ABN</span><span class="v">Add</span>${I.right}</button><button class="r" data-ro><span class="k">Contact</span><span class="v">${esc(c.contact)}</span>${I.right}</button></div>
+    <div class="note">Bill-to name and client ABN print on every invoice.</div>
+    <div class="grp-t">Billing</div>
+    <div class="set"><div class="r"><span class="k">Hourly rate</span><span class="v"></span><label class="rate"><span>$</span><input inputmode="decimal" enterkeyhint="done" value="${Number.isInteger(c.rate) ? c.rate : c.rate.toFixed(2)}" data-rateinput="${c.id}" aria-label="Hourly rate in dollars"><span>/ h</span></label></div>
+      <div class="r" style="flex-direction:column;align-items:stretch;gap:10px"><span class="k">Billing cycle</span><div class="seg">${['Weekly', 'Fortnightly', 'Monthly'].map(k => `<button class="${c.cycle === k ? 'on' : ''}" data-cycle="${k}">${k}</button>`).join('')}</div></div></div>
+    <div class="note">Docket nudges you when a cycle ends with unbilled hours.</div>
+    <div class="grp-t">Logging</div>
+    <div class="set"><div class="r" style="flex-direction:column;align-items:stretch;gap:12px"><span class="k" style="display:flex;justify-content:space-between">Task pills<span style="font-size:12px;color:var(--muted)">Tap a pill to rename or remove it</span></span><div class="pills">${c.pills.map((t, k) => `<button class="pill" style="height:34px;font-size:13px" data-pilledit="${k}">${esc(t)}</button>`).join('')}<button class="addlink" data-pilledit="new">${I.plus}Add</button></div></div></div>`;
+  },
+  tax() {
+    const fy = taxYear(), y = +fy.start.slice(0, 4);
+    const paid = fy.inv.filter(i => i.status === 'paid').reduce((s, i) => s + i.amount, 0);
+    const months = []; for (let m = 0; m < 12; m++) { const mi = (6 + m) % 12, yy = mi >= 6 ? y : y + 1; const tot = fy.inv.filter(i => +i.issued.slice(5, 7) - 1 === mi && +i.issued.slice(0, 4) === yy).reduce((s, i) => s + i.amount, 0); months.push({ mi, tot }); }
+    const mx = Math.max(1, ...months.map(m => m.tot)), bigM = months.reduce((a, b) => b.tot > a.tot ? b : a), curM = parse(TODAY).getMonth();
+    const byC = S.clients.map(c => { const l = fy.inv.filter(i => i.client === c.id); return { c, amt: l.reduce((s, i) => s + i.amount, 0), h: l.reduce((s, i) => s + i.hours, 0), n: l.length }; });
+    return `<div class="nav"><button class="icon-btn" data-back aria-label="Back">${I.back}</button><h1>Tax year</h1><span style="width:40px"></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="title" style="font-size:22px">${fy.label}</div><div class="sub" style="color:var(--muted);font-size:12px">1 Jul ${y} to 30 Jun ${y + 1} · all clients</div></div><div style="display:flex;gap:8px"><button class="icon-btn" disabled aria-label="Previous year">${I.back}</button><button class="icon-btn" disabled aria-label="Next year">${I.fwd}</button></div></div>
+    <div class="lbl" style="margin-top:18px">Invoiced</div><div class="hero">${$(fy.total)}</div>
+    <div class="leg"><span><i style="background:var(--cta)"></i>Paid <span class="money" style="font-size:12px">${$(paid)}</span></span><span><i style="background:var(--due)"></i>Owed <span class="money" style="font-size:12px">${$(fy.total - paid)}</span></span></div>
+    <div class="card" style="padding:16px;margin-top:16px"><div class="lbl">Invoiced by month</div>
+      <div class="mbars">${months.map(m => `<i class="${m.mi === curM ? 'cur' : m === bigM && m.tot ? 'big' : ''}" style="height:${Math.max(3, m.tot / mx * 88)}px"></i>`).join('')}</div>
+      <div class="mlab">${months.map(m => `<span class="${m.mi === curM ? 'cur' : ''}">${MON[m.mi][0]}</span>`).join('')}</div>
+</div>
+    <div class="grp-t">By client</div>
+    <div class="set">${byC.map(b => `<div class="bc"><div class="t"><span>${esc(b.c.name)}</span><span class="money">${$(b.amt)}</span></div><small>${hrs(b.h)} · ${b.n} invoice${b.n === 1 ? '' : 's'}</small><div class="tr"><i style="width:${fy.total ? b.amt / fy.total * 100 : 0}%"></i></div></div>`).join('')}</div>
+    <div class="note">Not registered for GST, so no GST was charged. Figures follow invoice dates.</div>
+    <button class="btn pri" style="margin-top:16px" data-act="csv">Export CSV for your accountant</button>
+    <div class="note" style="text-align:center">Every invoice with its status and paid date. Keep business records for 5 years.</div>`;
+  },
+  hours() {
+    const m = S.calMonth || defMonth();
+    const first = parse(m), y = first.getFullYear(), mo = first.getMonth();
+    const start = monday(m);
+    const cells = []; let d = start;
+    while (true) { cells.push(d); d = add(d, 1); if (cells.length % 7 === 0 && (parse(d).getMonth() !== mo || cells.length >= 42) && parse(add(d, -1)) >= parse(add(m, 27))) break; }
+    const byDay = {}; mine().forEach(e => (byDay[e.date] = byDay[e.date] || []).push(e));
+    const inMonth = mine().filter(e => parse(e.date).getMonth() === mo && parse(e.date).getFullYear() === y);
+    const sel = S.calSel;
+    const se = sel ? (byDay[sel] || []) : [];
+    return `<div class="nav"><button class="icon-btn" data-back aria-label="Back">${I.back}</button><h1>Hours</h1>${clientChip()}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="title" style="font-size:22px">${MONL[mo]} ${y}</div><div class="sub" style="color:var(--muted);font-size:12px">${hrs(sum(inMonth))} logged · ${hrs(sum(inMonth.filter(e => e.inv)))} billed</div></div><div style="display:flex;gap:8px"><button class="icon-btn" data-month="-1" aria-label="Previous month">${I.back}</button><button class="icon-btn" data-month="1" aria-label="Next month">${I.fwd}</button></div></div>
+    <div class="card cal" style="margin-top:14px"><div class="dw">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="gr">${cells.map(c => { const l = byDay[c] || [], h = sum(l), out = parse(c).getMonth() !== mo; const cls = [out ? 'out' : '', h ? (l.every(e => e.inv) ? 'billed' : 'unb') : '', c === sel ? 'sel' : '', c === TODAY ? 'today' : ''].join(' '); return `<button class="${cls}" data-day="${c}" ${h ? '' : 'tabindex="-1"'}>${parse(c).getDate()}${h ? `<small>${hrs(h)}</small>` : ''}</button>`; }).join('')}</div></div>
+    <div class="lg"><span><i style="background:var(--sunken)"></i>Billed</span><span><i style="background:var(--soft)"></i>Unbilled</span><span><i style="background:var(--ink)"></i>Selected</span></div>
+    ${sel ? `<div class="list"><div class="grp"><span>${dd(sel)} · ${se.length && se.every(e => e.inv) ? 'billed' : 'unbilled'}</span><span class="mono">${hrs(sum(se))}</span></div>${se.length ? se.map(e => `<button class="it" data-edit="${e.id}"><span>${esc(e.tasks.join(', '))}</span><span class="h">${hrs(e.hours)}</span></button>`).join('') : '<div class="empty">Nothing logged.</div>'}</div>` : ''}
+    <div class="note">Tap a day to see its entries. Billed days are locked.</div>`;
+  },
+  inv(p) {
+    const i = S.invoices.find(x => x.id === p.id), c = S.clients.find(x => x.id === i.client), st = invStatus(i);
+    const line = st === 'paid' ? `Paid ${dm(i.paid)}` : st === 'void' ? `Voided ${dm(i.voided || TODAY)}` : `Sent ${dm(i.sent)} · due ${dmy(i.due)}`;
+    return `<div class="nav"><button class="icon-btn" data-back aria-label="Back">${I.back}</button><h1>${i.num}</h1>${i.status === 'void' ? '<span style="width:40px"></span>' : `<button class="icon-btn" data-act="menu" aria-label="More">${I.dots}</button>`}</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">${pillStatus(i)}<span class="sub" style="margin:0">${line}</span></div>
+    ${(() => { const land = S.stamp === i.id; S.stamp = null; const L = land ? ' land' : ''; return `<div class="doc${land ? ' thud' : ''}">` + (st === 'paid' ? `<span class="stamp${L}">PAID ${dm(i.paid).toUpperCase()}</span>` : st === 'void' ? `<span class="stamp void${L}">VOID</span>` : `<span class="stamp${L}" style="border-color:var(--due);color:var(--due)">SENT ${dm(i.sent).toUpperCase()}</span>`); })()}
+      <div class="doc-h"><b>Invoice</b></div>
+      <div class="kv" style="margin-top:12px"><span>Bill to</span><span>${esc(c.full)}</span></div>
+      <div class="kv"><span>Period</span><span>${range(i.from, i.to)}</span></div>
+      <div class="kv"><span>Hours</span><span class="mono" style="font-size:13px">${hrs(i.hours)} at ${$(i.rate)}</span></div>
+      <div class="kv"><span>Issued</span><span>${dmy(i.issued)}</span></div>
+      <div class="dtot" style="border:0;margin-top:4px"><span>Total due (AUD)</span><span class="big${st === 'void' ? ' strike' : ''}" style="${st === 'void' ? 'color:var(--muted)' : ''}">${$(i.amount)}</span></div>
+      <div class="note">No GST has been charged.</div></div>
+    ${st === 'void' ? `<div class="lock">This invoice is void. Its number won't be reused and its ${hrs(i.hours)} went back to Unbilled.</div>`
+      : `<div style="display:flex;gap:8px;margin-top:16px"><button class="btn sec" data-act="ios">Share PDF</button>${i.status === 'sent' ? `<button class="btn pri" data-paid="${i.id}">Mark as paid</button>` : ''}</div>`}`;
+  }
+};
+
+/* ================= sheets ================= */
+function sheet(html, cls) {
+  closeAll(true);
+  layer.innerHTML = `<div class="scrim" data-close></div><div class="sheet ${cls || ''}" role="dialog" aria-modal="true">${html}</div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { layer.querySelector('.scrim').classList.add('on'); layer.querySelector('.sheet').classList.add('on'); }));
+}
+function closeAll(instant) {
+  const s = layer.querySelector('.sheet'), sc = layer.querySelector('.scrim');
+  if (!s || instant) { layer.innerHTML = ''; return; }
+  s.classList.remove('on'); sc.classList.remove('on');
+  setTimeout(() => { if (layer.querySelector('.sheet') === s) layer.innerHTML = ''; }, 260);
+}
+const head = (t, x = 'close') => `<div class="grab"></div><div class="sh-h"><button class="icon-btn" data-${x} aria-label="${x === 'close' ? 'Close' : 'Back'}">${x === 'close' ? I.x : I.back}</button><h2>${t}</h2></div>`;
+
+/* log and edit */
+let F;
+function logSheet(entry) {
+  const c = C();
+  F = entry ? { id: entry.id, date: entry.date, tasks: entry.tasks.slice(), hours: entry.hours, locked: !!entry.inv }
+            : { id: null, date: TODAY, tasks: [], hours: 1, locked: false };
+  drawLog();
+}
+const pt = t => `<span class="pt" data-t="${esc(t)}">${esc(t)}</span>`;
+function drawPicker() {
+  const m = F.pm, first = parse(m), mo = first.getMonth(), y = first.getFullYear();
+  const lead = (first.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
+  const logged = new Set(mine().map(e => e.date));
+  const canNext = m < TODAY.slice(0, 7) + '-01';
+  let cells = ''; for (let i = 0; i < lead; i++) cells += '<span></span>';
+  for (let d = 1; d <= days; d++) { const ds = iso(new Date(y, mo, d)); const fut = ds > TODAY; cells += `<button class="${ds === F.date ? 'sel' : ''} ${ds === TODAY ? 'today' : ''}" data-pickday="${ds}" ${fut ? 'disabled' : ''} aria-label="${dd(ds)}">${d}${logged.has(ds) ? '<i></i>' : ''}</button>`; }
+  const html = `<div class="grab"></div><div class="sh-h"><button class="icon-btn" data-act="pickback" aria-label="Back">${I.back}</button><h2>Pick a date</h2></div>
+  <div class="sh-b dp"><div class="dp-h"><b>${MONL[mo]} ${y}</b><span style="display:flex;gap:8px"><button class="icon-btn" data-pm="-1" aria-label="Previous month">${I.back}</button><button class="icon-btn" data-pm="1" aria-label="Next month" ${canNext ? '' : 'disabled'}>${I.fwd}</button></span></div>
+  <div class="dw">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="gr">${cells}</div>
+  <div class="note" style="margin-top:14px">Dots show days you've already logged. Future days are off.</div></div>
+  <div class="sh-f"><button class="btn pri" data-act="pickback">Use ${dd(F.date)}</button></div>`;
+  layer.querySelector('.sheet').innerHTML = html;
+}
+function drawLog() {
+  const c = C(), Y = add(TODAY, -1), dis = F.locked ? 'disabled' : '';
+  const when = [['Today', TODAY], ['Yesterday', Y]];
+  if (F.date !== TODAY && F.date !== Y) when.push([dd(F.date), F.date]);
+  const pills = c.pills.concat(F.tasks.filter(t => !c.pills.includes(t)));
+  const label = F.tasks.length ? `Log ${hrs(F.hours)}` : 'Pick a task';
+  const html = `${head(F.id ? 'Edit entry' : 'Log hours')}
+  <div class="sh-b">
+    <div class="q">Date</div>
+    <div class="pills">${when.map(([l, d]) => `<button class="pill${F.date === d ? ' on' : ''}" data-when="${d}" ${dis}>${pt(l)}</button>`).join('')}${F.locked ? '' : `<button class="pill" data-act="pickdate">${pt('Pick a date')}</button>`}</div>
+    <div class="q">Tasks</div>
+    <div class="pills">${pills.map(t => `<button class="pill${F.tasks.includes(t) ? ' on' : ''}" data-task="${esc(t)}" ${dis}>${pt(t)}</button>`).join('')}${F.locked ? '' : F.adding ? `<input class="pill-in" id="oneoff" maxlength="24" placeholder="One-off job" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" aria-label="One-off job">` : `<button class="pill add" data-act="addjob">${I.plus}Add</button>`}</div>
+    <div class="q">Hours</div>
+    <div class="stepper"><div class="step"><button data-step="-0.5" aria-label="Less time" ${F.hours <= 0.5 || F.locked ? 'disabled' : ''}>−</button><output>${hrs(F.hours)}</output><button data-step="0.5" aria-label="More time" ${F.hours >= 12 || F.locked ? 'disabled' : ''}>+</button></div></div>
+    ${F.locked ? '<div class="lock">This entry is on a sent invoice, so it\'s locked. Void the invoice to change it.</div>' : ''}
+  </div>
+  <div class="sh-f">${F.id ? `<div class="two"><button class="btn dan" data-act="del" ${dis} style="flex:0 0 110px">Delete</button><button class="btn pri" data-act="save" ${F.tasks.length && !F.locked ? '' : 'disabled'}>Save changes</button></div><div class="hint">Entries on a sent invoice are locked. Void the invoice to change them.</div>`
+    : `<button class="btn pri" data-act="log" ${F.tasks.length ? '' : 'disabled'}>${esc(label)}</button>`}</div>`;
+  if (layer.querySelector('.sheet')) { layer.querySelector('.sheet').innerHTML = html; } else sheet(html);
+  const oi = document.getElementById('oneoff'); if (oi) { oi.focus(); fitJob(oi); }
+}
+/* One-off jobs live on this entry only: they never join the client's pill list */
+function fitJob(el) { el.style.width = Math.max(128, Math.min(260, 34 + el.value.length * 8.4)) + 'px'; }
+function addJob(v) { commitJob(v); drawLog(); }
+function commitJob(v) {
+  F.adding = false; v = (v || '').trim().replace(/\s+/g, ' ');
+  if (v) {
+    const c = C(), all = c.pills.concat(F.tasks), hit = all.find(t => t.toLowerCase() === v.toLowerCase());
+    const t = hit || v.charAt(0).toUpperCase() + v.slice(1);
+    if (!F.tasks.includes(t)) F.tasks = F.tasks.concat(t);
+  }
+}
+
+/* client switcher */
+function switchSheet() {
+  sheet(`${head('Switch client')}<div class="sh-b" style="padding-bottom:28px">
+  ${S.clients.map(c => { const u = unbilled(c.id); const on = c.id === S.cid; return `<button class="row-btn" style="margin-bottom:8px;padding:12px 14px;${on ? 'background:var(--pill-sel);border-color:var(--pill-sel-line)' : ''}" data-pickclient="${c.id}">${av(c, 44)}<span class="grow"><b style="display:block;color:var(--ink);font-weight:500;font-size:16px">${esc(c.name)}</b><span class="mono" style="font-size:12px">${$(sum(u) * c.rate)} unbilled · ${hrs(sum(u))}</span></span>${on ? `<span style="color:var(--cta);width:22px">${I.tick}</span>` : ''}</button>`; }).join('')}
+  <button class="row-btn" style="border-style:dashed;padding:12px 14px" data-ro><span class="av" style="width:44px;height:44px;background:var(--sunken)">${I.plus}</span><span class="grow" style="color:var(--ink);font-size:16px">Add client</span></button>
+  <div class="note">You stay on this screen when you switch. Edit a client's photo, rate and billing in Settings.</div></div>`);
+}
+
+/* create invoice */
+let IV;
+function invoiceSheet(step) {
+  const c = C(), weeks = billable();
+  if (!weeks.length) { toast('Nothing to bill yet.'); return; }
+  const h = sum(weeks.flatMap(w => w.list)), amt = h * c.rate, from = weeks[0].w, to = add(weeks[weeks.length - 1].w, 6);
+  const num = 'INV-' + String(S.next).padStart(4, '0'), due = add(TODAY, ME.terms);
+  IV = { step, weeks, h, amt, from, to, num, due };
+  const steps = `<div class="steps">${['Review', 'Preview', 'Send'].map((t, k) => `<div class="${k < step ? 'on' : ''} ${k === step - 1 ? 'now' : ''}"><i></i><span>${k + 1}. ${t}</span></div>`).join('')}</div>`;
+  let body, foot;
+  if (step === 1) {
+    body = `<div class="pick"><small>Weeks to bill</small>${range(from, to)} · ${weeks.length} week${weeks.length === 1 ? '' : 's'}</div>
+    <div class="list">${weeks.map(w => `<div class="it"><span>${range(w.w, add(w.w, 6))}<small>${esc(tasksText(w.list))}</small></span><span class="h">${hrs(w.h)}</span></div>`).join('')}</div>
+    <div class="tot"><span>${hrs(h)} × ${$(c.rate)} per hour</span><span class="big">${$(amt)}</span></div>`;
+    foot = `<button class="btn pri" data-iv="2">Preview invoice</button><div class="hint">This week stays in your log. It isn't finished yet.</div>`;
+  } else if (step === 2) {
+    body = `<div class="paper"><div class="doc"><div class="doc-h"><b>Invoice</b><span class="status st-draft">Draft</span></div>
+      <div class="dg"><div><small>From</small>${ME.name}<br><small style="margin-top:2px">ABN ${ME.abn}</small></div><div><small>Bill to</small>${esc(c.full)}</div></div>
+      <div class="dg three"><div><small>Issued</small>${dmy(TODAY)}</div><div><small>Due</small>${dmy(due)}</div><div><small>Number</small>On send</div></div>
+      <div class="dl"><span class="hd">Description</span><span class="hd">Hours</span><span class="hd">Amount</span>
+        <span>Administration services<small>${range(from, to)} · ${$(c.rate)} per hour</small></span><span class="mono">${h}</span><span class="mono">${$(amt)}</span></div>
+      <div class="dtot"><span>Total due (AUD)</span><span class="big">${$(amt)}</span></div>
+      <div class="note">No GST has been charged.</div>
+      <div class="pay"><small>Pay to</small>BSB ••• ••• &nbsp;Account •••• ${ME.bank}</div></div></div>`;
+    foot = `<div class="two"><button class="btn sec" data-iv="1">Back</button><button class="btn pri" data-iv="3">Continue to send</button></div>`;
+  } else {
+    body = `<div class="card pdf"><span class="ic">PDF</span><span><b style="font-weight:500;font-size:16px">${num} · <span class="mono">${$(amt)}</span></b><span class="sub" style="display:block;color:var(--muted)">${esc(c.name)} · ${range(from, to)}</span></span></div>
+    <div class="q">Send it</div>
+    <div class="acts"><button data-act="ios"><span class="ico">${I.share}</span><span class="t">Share PDF</span></button><button data-act="dl" aria-live="polite"><span class="ico">${I.down}</span><span class="t">Download</span></button><button data-act="copymail"><span class="ico">${I.copy}</span><span class="t">Copy email</span></button></div>
+    <div class="mail"><small>Email text</small><b style="font-weight:500">Subject: Invoice ${num}, ${ME.name}</b><br><br>Hi,<br>Please find attached invoice ${num} for ${range(from, to)} (${hrs(h)}). Total due: ${$(amt)}, due ${dmy(due)}.<br>Thanks, ${ME.name.split(' ')[0]}</div>
+    <div class="note">Share PDF opens your phone's share sheet, so Mail gets the file attached.</div>`;
+    foot = `<div class="two"><button class="btn sec" data-iv="2">Back</button><button class="btn pri" data-act="sent">Mark as sent</button></div><div class="hint">Claims ${num} and locks these ${hrs(h)}. You can void it later, not edit it.</div>`;
+  }
+  const html = `${head('Create invoice')}${steps}<div class="sh-b">${body}</div><div class="sh-f">${foot}</div>`;
+  if (layer.querySelector('.sheet.full')) { layer.querySelector('.sheet').innerHTML = html; } else sheet(html, 'full');
+}
+function markSent() {
+  const c = C();
+  const ids = IV.weeks.flatMap(w => w.list.map(e => e.id));
+  const inv = { id: 'i' + S.next, num: IV.num, client: c.id, from: IV.from, to: IV.to, hours: IV.h, rate: c.rate, amount: IV.amt, issued: TODAY, sent: TODAY, due: IV.due, status: 'sent', ids };
+  S.entries.forEach(e => { if (ids.includes(e.id)) e.inv = inv.id; });
+  S.invoices.push(inv); S.next++;
+  closeAll(); S.stack = []; S.tab = 'invoices'; S.invFilter = 'all'; render();
+  toast(`${inv.num} sent. ${hrs(inv.hours)} locked.`);
+}
+function voidSheet(id) {
+  const i = S.invoices.find(x => x.id === id), c = S.clients.find(x => x.id === i.client);
+  sheet(`${head('Void ' + i.num + '?')}<div class="sh-b">
+    <p style="font-size:15px;line-height:1.5;color:var(--ink2);margin:4px 0 14px">The invoice stays in your list, marked Void, and its number is never reused. The ${hrs(i.hours)} go back to Unbilled so you can bill them again.</p>
+    <div class="pick" style="display:flex;justify-content:space-between;align-items:center"><span>${i.num} · ${esc(c.name)}<small>${range(i.from, i.to)} · sent ${dm(i.sent)}</small></span><span class="money">${$(i.amount)}</span></div>
+    <div class="note">Tell the client before you send a replacement.</div></div>
+    <div class="sh-f"><div class="two"><button class="btn sec" data-close style="flex:1 1 0">Cancel</button><button class="btn dan" data-void="${i.id}" style="flex:1 1 0">Void invoice</button></div></div>`);
+}
+
+function pillSheet(k) {
+  const c = S.clients.find(x => x.id === S.stack[S.stack.length - 1].id), isNew = k === 'new', val = isNew ? '' : c.pills[+k];
+  sheet(`${head(isNew ? 'Add pill' : 'Edit pill')}<div class="sh-b"><div class="q">Name</div><input class="field" id="pillname" maxlength="24" value="${esc(val)}" placeholder="e.g. Reports" autocomplete="off"><div class="note">Pills show up when you log hours for ${esc(c.name)}. Past entries keep their old wording.</div></div>
+  <div class="sh-f"><div class="two">${isNew ? '<button class="btn sec" data-close style="flex:0 0 110px">Cancel</button>' : `<button class="btn dan" data-pilldel="${k}" style="flex:0 0 110px">Remove</button>`}<button class="btn pri" data-pillsave="${k}">${isNew ? 'Add pill' : 'Save'}</button></div></div>`);
+  setTimeout(() => { const f = document.getElementById('pillname'); if (f) { f.focus(); f.select(); } }, 340);
+}
+
+/* ================= send actions ================= */
+function current() { // invoice being created or viewed
+  if (IV && layer.querySelector('.sheet.full')) return { num: IV.num, amt: IV.amt, from: IV.from, to: IV.to, h: IV.h, due: IV.due, client: C() };
+  const top = S.stack[S.stack.length - 1]; const i = top && top.page === 'inv' ? S.invoices.find(x => x.id === top.id) : null;
+  return i ? { num: i.num, amt: i.amount, from: i.from, to: i.to, h: i.hours, due: i.due, client: S.clients.find(c => c.id === i.client) } : null;
+}
+const plain = n => '$' + n.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function setBtn(b, ico, label, cls) { b.querySelector('.ico').innerHTML = ico; b.querySelector('.t').textContent = label; b.classList.remove('busy', 'done'); if (cls) b.classList.add(cls); }
+const tickIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function copyMail(b) {
+  const v = current(); if (!v) return;
+  const text = `Subject: Invoice ${v.num}, ${ME.name}\n\nHi,\nPlease find attached invoice ${v.num} for ${range(v.from, v.to)} (${hrs(v.h)}). Total due: ${plain(v.amt)}, due ${dmy(v.due)}.\nThanks, ${ME.name.split(' ')[0]}`;
+  try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch (_) {}
+  if (!b.querySelector('.ico')) return toast('Email text copied.');
+  if (b._t) clearTimeout(b._t);
+  setBtn(b, tickIco, 'Copied', 'done');
+  b._t = setTimeout(() => setBtn(b, I.copy, 'Copy email'), 3000);
+}
+// Download: spinner straight away (button busy, ignores repeat taps), then a short confirmation, then back to normal.
+function fakeDownload(b) {
+  if (b.classList.contains('busy')) return;
+  if (b._t) clearTimeout(b._t);
+  setBtn(b, '<span class="ring" aria-hidden="true"></span>', 'Downloading', 'busy');
+  b.setAttribute('aria-busy', 'true');
+  b._t = setTimeout(() => {
+    b.removeAttribute('aria-busy');
+    setBtn(b, tickIco, 'Downloaded', 'done');
+    b._t = setTimeout(() => setBtn(b, I.down, 'Download'), 2000);
+  }, 1200);
+}
+function iosShare() {
+  const v = current(); if (!v) return;
+  const app = (bg, svg, name, msg) => `<button data-ios="${msg}"><i style="background:${bg}">${svg}</i>${name}</button>`;
+  const el = document.createElement('div');
+  el.className = 'ios-wrap';
+  el.innerHTML = `<div class="scrim" data-iosclose style="z-index:30"></div><div class="ios" role="dialog" aria-label="Share">
+    <div class="ios-h"><span class="f">PDF</span><span><b>${v.num}.pdf</b><small>PDF document · 48 KB</small></span><button class="x" data-iosclose aria-label="Close">${I.x}</button></div>
+    <div class="ios-apps">
+      ${app('linear-gradient(#5AC8FA,#007AFF)', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>', 'AirDrop', 'AirDrop: choose a nearby device.')}
+      ${app('linear-gradient(#65E07A,#2CC34C)', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C7 4 3 7.2 3 11.2c0 2.3 1.3 4.3 3.4 5.6L5.6 20l3.6-2.1c.9.2 1.8.3 2.8.3 5 0 9-3.2 9-7.1S17 4 12 4z"/></svg>', 'Messages', 'Messages opens with the PDF attached.')}
+      ${app('linear-gradient(#5AB8FF,#1F7AF5)', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>', 'Mail', 'Mail opens with the PDF attached and the email text filled in.')}
+      ${app('linear-gradient(#FFE16B,#FFC83D)', '<svg viewBox="0 0 24 24" fill="none" stroke="#7A5B00" stroke-width="1.8" stroke-linecap="round"><path d="M7 8h10M7 12h10M7 16h6"/></svg>', 'Notes', 'Saved to Notes.')}
+    </div>
+    <div class="ios-list">
+      <button data-ios="PDF copied.">Copy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+      <button data-ios="Saved to Files.">Save to Files<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button data-ios="Opening print options.">Print<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg></button>
+    </div></div>`;
+  phone.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.querySelector('.scrim').classList.add('on'); el.querySelector('.ios').classList.add('on'); }));
+  const close = msg => { el.querySelector('.ios').classList.remove('on'); el.querySelector('.scrim').classList.remove('on'); setTimeout(() => el.remove(), 320); if (msg) toast(msg); };
+  el.addEventListener('click', e => { e.stopPropagation(); const t = e.target.closest('[data-ios],[data-iosclose]'); if (!t) return; close(t.dataset.ios); });
+}
+
+/* ================= piggy bank ================= */
+const scene = document.createElement('div');
+scene.className = 'scene';
+scene.innerHTML = `<div class="dim"></div><div class="pshadow"></div><div class="pig"><img class="po" src="pig_open.webp" alt="Piggy bank"><img class="ph" src="pig_happy.webp" alt="" style="opacity:0"></div><img class="burst" src="burst.webp" alt=""><div class="c3"><div class="c3p"><div class="c3c"><img class="f" src="coin_disc.webp" alt="" style="transform:translateZ(3.6px)"><img class="f" src="coin_disc.webp" alt="" style="transform:rotateY(180deg) translateZ(3.6px)"></div></div></div><img class="spark" src="sparkle.webp" alt=""><div class="stxt" aria-live="polite"><div class="g">+<span class="num got">0</span> h banked</div><div class="w"></div><div class="k"><span>This week</span><span class="mono wk"></span></div></div><div class="sacts"><button class="btn sec" data-pig="undo">Undo</button><button class="btn pri" data-pig="done">Done</button></div>`;
+phone.appendChild(scene);
+(() => { const spin = scene.querySelector('.c3c'); for (let i = 0; i < 40; i++) { const a = i * 9, l = .62 + .38 * Math.max(0, Math.cos((a - 300) * Math.PI / 180)); const d = document.createElement('i'); d.className = 'r'; const c = (h, k) => `hsl(${h} 88% ${Math.round(k * l)}%)`; d.style.background = `repeating-linear-gradient(to bottom, ${c(42, 62)} 0 1.1px, ${c(36, 40)} 1.1px 1.8px, ${c(40, 52)} 1.8px 2.7px)`; d.style.transform = `rotateZ(${a}deg) translateX(29.6px) rotateY(90deg)`; spin.appendChild(d); } })();
+const q = s => scene.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const A = (el, f, o) => el.animate(f, { duration: o.d, delay: o.delay || 0, easing: o.e || 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+let pigState = null;
+function countUp(el, from, to, ms, post, delay) { setTimeout(() => { const t0 = performance.now(); const tick = t => { const p = Math.min(1, (t - t0) / ms); el.textContent = (p < 1 ? Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))) : (Number.isInteger(to) ? to : to.toFixed(1))) + post; if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, delay); }
+async function piggy(entry) {
+  const W0 = monday(TODAY), wkAfter = sum(mine().filter(e => e.date >= W0)), wkBefore = wkAfter - (entry.date >= W0 ? entry.hours : 0);
+  scene.querySelectorAll('*').forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  q('.got').textContent = '0'; q('.wk').textContent = hrs(wkBefore); q('.w').textContent = entry.tasks.join(', ') + ' · ' + dd(entry.date);
+  scene.classList.add('live'); pigState = { entry, closeT: null, idle: null };
+  const pr = phone.getBoundingClientRect(), k = pr.width / phone.offsetWidth, pw = phone.offsetWidth, ph = phone.offsetHeight;
+  const start = { x: pw / 2, y: ph - 60 };
+  A(q('.dim'), [{ opacity: 0 }, { opacity: 1 }], { d: 300 });
+  A(q('.sacts'), [{ transform: 'translateY(160px)' }, { transform: 'translateY(0)' }], { d: 420, delay: 120 });
+  if (reduce) { [q('.pig'), q('.pshadow'), q('.stxt')].forEach(el => A(el, [{ opacity: 0 }, { opacity: 1 }], { d: 200 })); q('.ph').style.opacity = 1; q('.got').textContent = hrs(entry.hours).replace(' h', ''); q('.wk').textContent = hrs(wkAfter); pigState.closeT = setTimeout(pigClose, 4000); return; }
+  q('.ph').style.opacity = 0;
+  A(q('.pshadow'), [{ opacity: 0, transform: 'scaleX(.5)' }, { opacity: 1, transform: 'scaleX(1)' }], { d: 380, delay: 150 });
+  await A(q('.pig'), [{ opacity: 0, transform: 'scale(.6) rotate(-8deg)' }, { opacity: 1, transform: 'scale(1.04) rotate(2deg)', offset: .7 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], { d: 380, delay: 150 }).finished;
+  if (!pigState) return;
+  const pg = q('.pig').getBoundingClientRect();
+  const slot = { x: (pg.left - pr.left + pg.width * .473) / k, y: (pg.top - pr.top + pg.height * .19) / k };
+  const mx = (start.x + slot.x) / 2 + 40, my = slot.y - 130;
+  A(q('.spark'), [{ opacity: 0, transform: `translate(${mx + 26}px,${my - 22}px) scale(.4)` }, { opacity: 1, transform: `translate(${mx + 26}px,${my - 22}px) scale(1) rotate(45deg)`, offset: .5 }, { opacity: 0, transform: `translate(${mx + 26}px,${my - 22}px) scale(.6) rotate(90deg)` }], { d: 360, delay: 300 });
+  const T = 'rotateZ(0deg) rotateX(-16deg)';
+  A(q('.c3c'), [{ offset: 0, transform: `${T} rotateY(0deg)` }, { offset: .15, transform: `${T} rotateY(80deg)` }, { offset: .6, transform: `${T} rotateY(560deg)` }, { offset: 1, transform: 'rotateZ(-4deg) rotateX(0deg) rotateY(720deg)' }], { d: 760, e: 'cubic-bezier(.3,.6,.4,1)' });
+  const S_ = .75, at = (y, clip) => ({ opacity: 1, transform: `translate(${slot.x}px,${y}px) scale(${S_})`, clipPath: `inset(-8px -8px ${clip}px -8px)` });
+  const full = 'inset(-8px -8px -8px -8px)';
+  await A(q('.c3'), [{ offset: 0, opacity: 0, transform: `translate(${start.x}px,${start.y - 20}px) scale(.5)`, clipPath: full }, { offset: .15, opacity: 1, transform: `translate(${start.x}px,${start.y - 70}px) scale(1)`, clipPath: full }, { offset: .6, opacity: 1, transform: `translate(${mx}px,${my}px) scale(1)`, clipPath: full }, { offset: 1, ...at(slot.y - 36, -8) }], { d: 760, e: 'cubic-bezier(.45,0,.35,1)' }).finished;
+  if (!pigState) return;
+  await A(q('.c3'), [{ offset: 0, ...at(slot.y - 36, -8) }, { offset: .22, ...at(slot.y - 22.5, 0) }, { offset: 1, ...at(slot.y + 28.5, 68) }], { d: 260, e: 'cubic-bezier(.5,0,.75,0)' }).finished;
+  q('.c3').getAnimations().forEach(a => a.cancel()); q('.c3').style.opacity = 0;
+  if (!pigState) return;
+  A(q('.pig'), [{ transform: 'translateY(0)' }, { transform: 'translateY(4px)', offset: .12 }, { transform: 'translateY(3px) scale(1.12,.88)', offset: .32 }, { transform: 'translateY(-6px) scale(.95,1.07)', offset: .58 }, { transform: 'translateY(0) scale(1.02,.98)', offset: .8 }, { transform: 'none' }], { d: 620, e: 'ease-out' });
+  A(q('.pshadow'), [{ transform: 'scaleX(1)' }, { transform: 'scaleX(1.12)', offset: .32 }, { transform: 'scaleX(.94)', offset: .58 }, { transform: 'scaleX(1)' }], { d: 620, e: 'ease-out' });
+  A(q('.ph'), [{ opacity: 0 }, { opacity: 1 }], { d: 90, delay: 150 }); A(q('.po'), [{ opacity: 1 }, { opacity: 0 }], { d: 90, delay: 150 });
+  A(q('.burst'), [{ opacity: 0, transform: 'translateY(10px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: .35 }, { opacity: 0, transform: 'translateY(-8px) scale(1.05)' }], { d: 600, delay: 120 });
+  A(q('.stxt'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { d: 360, delay: 220 });
+  countUp(q('.got'), 0, entry.hours, 600, '', 220); countUp(q('.wk'), wkBefore, wkAfter, 700, ' h', 260);
+  setTimeout(() => { if (pigState) pigState.idle = q('.pig').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0)' }], { duration: 2400, iterations: Infinity, easing: 'ease-in-out' }); }, 700);
+  pigState.closeT = setTimeout(pigClose, 4600);
+}
+async function pigClose() {
+  if (!pigState) return;
+  const st = pigState; pigState = null; clearTimeout(st.closeT); if (st.idle) st.idle.cancel();
+  [q('.pig'), q('.pshadow'), q('.stxt')].forEach(el => A(el, [{ opacity: 1 }, { opacity: 0 }], { d: 200 }));
+  A(q('.sacts'), [{ transform: 'translateY(0)' }, { transform: 'translateY(160px)' }], { d: 280 });
+  await A(q('.dim'), [{ opacity: 1 }, { opacity: 0 }], { d: 300, delay: 100 }).finished;
+  scene.classList.remove('live'); scene.querySelectorAll('*').forEach(el => el.getAnimations().forEach(a => a.cancel()));
+}
+
+/* ================= actions ================= */
+let toastT;
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+
+phone.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-close],[data-ro]'); if (!b) return;
+  const d = b.dataset;
+  if (F && F.adding) commitJob(document.getElementById('oneoff')?.value);
+  if (d.close !== undefined) return closeAll();
+  if (d.back !== undefined) return back();
+  if (d.ro !== undefined) return toast('Editing this is turned off in the demo.');
+  if (d.tab) return toTab(d.tab);
+  if (b.id === 'fab') return logSheet();
+  if (d.edit) { const en = S.entries.find(x => x.id === d.edit); return logSheet(en); }
+  if (d.when) { F.date = d.when; return drawLog(); }
+  if (d.act === 'addjob') { F.adding = true; return drawLog(); }
+  if (d.task) { const t = d.task; F.tasks = F.tasks.includes(t) ? F.tasks.filter(x => x !== t) : F.tasks.concat(t); return drawLog(); }
+  if (d.step) { F.hours = Math.min(12, Math.max(.5, F.hours + +d.step)); return drawLog(); }
+  if (d.iv) return invoiceSheet(+d.iv);
+  if (d.inv) { S.stamp = d.inv; return go('inv', { id: d.inv }); }
+  if (d.paid) { const i = S.invoices.find(x => x.id === d.paid); i.status = 'paid'; i.paid = TODAY; S.stamp = i.id; render(); return toast(`${i.num} marked as paid.`); }
+  if (d.void) { const i = S.invoices.find(x => x.id === d.void); i.status = 'void'; i.voided = TODAY; S.stamp = i.id; S.entries.forEach(en => { if (en.inv === i.id) en.inv = null; }); closeAll(); render(); return toast(`${i.num} void. ${hrs(i.hours)} back in Unbilled.`); }
+  if (d.filter) { S.invFilter = d.filter; return render(); }
+  if (d.client) return go('client', { id: d.client });
+  if (d.pickclient) { S.cid = d.pickclient; S.calSel = null; closeAll(); return render(); }
+  if (d.photo) { const c = S.clients.find(x => x.id === d.photo); c.avatar = (c.avatar + 1) % AVATARS.length; return render(); }
+  if (d.pickday) { F.date = d.pickday; return drawPicker(); }
+  if (d.pm) { const m = parse(F.pm); m.setMonth(m.getMonth() + +d.pm); F.pm = iso(m); return drawPicker(); }
+  if (d.pilledit) return pillSheet(d.pilledit);
+  if (d.pillsave) { const c = S.clients.find(x => x.id === S.stack[S.stack.length - 1].id), v = document.getElementById('pillname').value.trim(); if (!v) return toast('Give the pill a name.'); if (c.pills.some((p, j) => p.toLowerCase() === v.toLowerCase() && String(j) !== d.pillsave)) return toast('That pill already exists.'); if (d.pillsave === 'new') c.pills.push(v); else c.pills[+d.pillsave] = v; closeAll(); render(); return toast(d.pillsave === 'new' ? 'Pill added.' : 'Pill renamed.'); }
+  if (d.pilldel) { const c = S.clients.find(x => x.id === S.stack[S.stack.length - 1].id); c.pills.splice(+d.pilldel, 1); closeAll(); render(); return toast('Pill removed.'); }
+  if (d.rate) { const c = S.clients.find(x => x.id === S.stack[S.stack.length - 1].id); c.rate = Math.max(5, c.rate + +d.rate); return render(); }
+  if (d.cycle) { const c = S.clients.find(x => x.id === S.stack[S.stack.length - 1].id); c.cycle = d.cycle; return render(); }
+  if (d.day) { S.calSel = S.calSel === d.day ? null : d.day; return render(); }
+  if (d.month) { const m = parse(S.calMonth || defMonth()); m.setMonth(m.getMonth() + +d.month); S.calMonth = iso(m); S.calSel = null; return render(); }
+  if (d.pig === 'done') return pigClose();
+  if (d.pig === 'undo') { if (pigState) { S.entries = S.entries.filter(x => x !== pigState.entry); render(); toast('Entry removed.'); } return pigClose(); }
+  const act = d.act;
+  if (!act) return;
+  if (act === 'switch') return switchSheet();
+  if (act === 'settings') return go('settings');
+  if (act === 'hours') return go('hours');
+  if (act === 'tax') return go('tax');
+  if (act === 'owed') return toTab('invoices');
+  if (act === 'invoice') return invoiceSheet(1);
+  if (act === 'sent') return markSent();
+  if (act === 'pickdate') { F.pm = F.date.slice(0, 7) + '-01'; return drawPicker(); }
+  if (act === 'pickback') return drawLog();
+  if (act === 'ios') return iosShare();
+  if (act === 'iosdl') return toast('PDF saved to Files.');
+  if (act === 'dl') return fakeDownload(b);
+  if (act === 'copymail') return copyMail(b);
+  if (act === 'share') return toast('In the app this opens the PDF share sheet.');
+  if (act === 'copy') return toast('Email text copied.');
+  if (act === 'csv') return toast('In the app this downloads a CSV.');
+  if (act === 'reset') { seed(); closeAll(); render(); return toast('Sample data reset.'); }
+  if (act === 'menu') {
+    const top = S.stack[S.stack.length - 1]; const i = S.invoices.find(x => x.id === top.id);
+    if (document.querySelector('.menu')) return document.querySelector('.menu').remove();
+    const m = document.createElement('div'); m.className = 'menu';
+    m.innerHTML = `<button data-act="iosdl">Download PDF</button><button data-act="copymail">Copy email text</button>${i.status === 'sent' ? `<button class="dang" data-voidask="${i.id}">Void invoice<small>Keeps the record, returns ${hrs(i.hours)} to Unbilled</small></button>` : ''}`;
+    document.getElementById('scr').appendChild(m); return;
+  }
+  if (act === 'log') {
+    const en = { id: 'n' + Date.now(), client: S.cid, date: F.date, tasks: F.tasks.slice(), hours: F.hours, inv: null };
+    S.entries.push(en); closeAll(true); S.stack = []; S.tab = 'home'; render(); return piggy(en);
+  }
+  if (act === 'save') { const en = S.entries.find(x => x.id === F.id); Object.assign(en, { date: F.date, tasks: F.tasks.slice(), hours: F.hours }); closeAll(); render(); return toast('Entry updated.'); }
+  if (act === 'del') { S.entries = S.entries.filter(x => x.id !== F.id); closeAll(); render(); return toast('Entry deleted.'); }
+});
+phone.addEventListener('click', e => { if (e.target.closest('.menu')) setTimeout(() => document.querySelector('.menu')?.remove()); const v = e.target.closest('[data-voidask]'); if (v) { document.querySelector('.menu')?.remove(); voidSheet(v.dataset.voidask); } else if (!e.target.closest('.menu,[data-act="menu"]')) document.querySelector('.menu')?.remove(); }, true);
+phone.addEventListener('input', e => { if (e.target.id === 'oneoff') fitJob(e.target); });
+// While typing a one-off job, taps elsewhere in the phone keep the keyboard up; the click handler saves the text first
+phone.addEventListener('mousedown', e => { if (F && F.adding && e.target.id !== 'oneoff' && e.target.closest('button')) e.preventDefault(); });
+phone.addEventListener('focusout', e => { if (e.target.id === 'oneoff' && F && F.adding) setTimeout(() => { if (F && F.adding && document.activeElement !== e.target && layer.querySelector('.sheet')) addJob(e.target.value); }, 200); });
+phone.addEventListener('keydown', e => { if (e.target.id === 'oneoff') { if (e.key === 'Enter') { e.preventDefault(); return addJob(e.target.value); } if (e.key === 'Escape') { e.preventDefault(); F.adding = false; return drawLog(); } } if (e.key === 'Enter' && e.target.id === 'pillname') layer.querySelector('[data-pillsave]')?.click(); if (e.key === 'Enter' && e.target.matches('[data-rateinput]')) e.target.blur(); });
+phone.addEventListener('change', e => {
+  if (e.target.matches('[data-rateinput]')) { const c = S.clients.find(x => x.id === e.target.dataset.rateinput); const v = Math.round(parseFloat(e.target.value.replace(/[^0-9.]/g, '')) * 100) / 100; if (!(v > 0) || v > 9999) { toast('Enter a rate between $1 and $9,999.'); return render(); } c.rate = v; render(); return toast(`${c.name} rate set to $${Number.isInteger(v) ? v : v.toFixed(2)} an hour.`); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (pigState) pigClose(); else closeAll(); } });
+
+/* guided flows from the side panel */
+document.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => {
+  const f = b.dataset.flow; if (pigState) pigClose();
+  closeAll(true); S.stack = [];
+  if (f === 'reset') { seed(); render(); return toast('Sample data reset.'); }
+  if (f === 'log') { S.tab = 'home'; render(); F = null; logSheet(); F.tasks = [C().pills[0], C().pills[1]]; F.hours = 2; return drawLog(); }
+  if (f === 'invoice') { S.tab = 'home'; render(); if (!billable().length) return toast('Everything is billed. Reset the sample data to try again.'); return invoiceSheet(1); }
+  if (f === 'paid' || f === 'void') { S.tab = 'invoices'; render(); const i = S.invoices.find(x => x.client === S.cid && x.status === 'sent'); if (!i) return toast('No sent invoices. Create one first, or reset the sample data.'); if (f === 'paid') return go('inv', { id: i.id }); go('inv', { id: i.id }); return voidSheet(i.id); }
+  if (f === 'switch') { S.tab = 'home'; render(); return switchSheet(); }
+  if (f === 'hours') { S.tab = 'home'; render(); S.calSel = null; return go('hours'); }
+  if (f === 'tax') { S.tab = 'invoices'; render(); return go('tax'); }
+  if (f === 'client') { S.tab = 'home'; render(); go('settings'); return go('client', { id: S.cid }); }
+}));
+
+render();
+}
+</script>
+</body>
+</html>
